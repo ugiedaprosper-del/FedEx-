@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fed-Ex Services Tracking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial; background:#f4f6f8; }
+    .box { max-width:500px; margin:60px auto; background:#fff; padding:30px; border-radius:8px; }
+    input { width:100%; padding:10px; margin-top:10px; }
+    button { width:100%; padding:12px; margin-top:10px; background:#4d148c; color:#fff; border:none; cursor:pointer; }
+    #result { margin-top:20px; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>Fed-Ex Services Shipment Tracking</h2>
+  <p>Enter your tracking code:</p>
+  <input id="code" placeholder="FDX-US-20260203-022">
+  <button onclick="track()">Track</button>
+  <div id="result"></div>
+</div>
+
+<script>
+async function track(){
+  const code = document.getElementById("code").value.trim();
+  const res = await fetch("CUSTOMER_VIEW.csv");
+  const text = await res.text();
+  const rows = text.split("\n").slice(1);
+  let found = false;
+
+  rows.forEach(row => {
+    const cols = row.split(",");
+    if(cols[0] === code){
+      found = true;
+      document.getElementById("result").innerHTML = `
+        <b>Status:</b> ${cols[1]}<br>
+        <b>Location:</b> ${cols[2]}<br>
+        <b>Last Update:</b> ${cols[3]}<br>
+        <b>Next Move:</b> ${cols[4]}
+      `;
+    }
+  });
+
+  if(!found){
+    document.getElementById("result").innerHTML = "Tracking code not found.";
+  }
+}
+</script>
+</body>
+</html>
